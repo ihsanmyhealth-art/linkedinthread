@@ -21,6 +21,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Unzip project archive
         run: |
@@ -34,14 +36,16 @@ jobs:
           fi
           ls -la
 
-      - name: Initialize Gradle Wrapper & Build Debug APK
+      - name: Build Debug APK
         run: |
           PROJECT_DIR="ThreadsIn"
           if [ ! -d "$PROJECT_DIR" ] && [ -f "settings.gradle.kts" ]; then
             PROJECT_DIR="."
           fi
           cd "$PROJECT_DIR"
-          gradle wrapper --gradle-version 8.7
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
