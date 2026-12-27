@@ -1,0 +1,47 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Unzip project archive
+        run: |
+          if [ -f "ThreadsIn-Android-Project.zip" ]; then
+            unzip -q -o ThreadsIn-Android-Project.zip
+          else
+            ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              unzip -q -o "$ZIP_FILE"
+            fi
+          fi
+
+      - name: Initialize Gradle Wrapper & Build Debug APK
+        run: |
+          cd ThreadsIn
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThreadsIn-debug-apk
+          path: ThreadsIn/app/build/outputs/apk/debug/app-debug.apk
